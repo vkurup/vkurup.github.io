@@ -6,8 +6,36 @@
     <description>Recent content in Categories on Vinod Kurup</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en-us</language>
-    <lastBuildDate>Sun, 02 Mar 2025 10:05:00 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 12 Dec 2026 14:12:00 +0000</lastBuildDate>
     <atom:link href="https://kurup.com/categories/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Ai</title>
+      <link>https://kurup.com/categories/ai/</link>
+      <pubDate>Sat, 12 Dec 2026 14:12:00 +0000</pubDate>
+      <guid>https://kurup.com/categories/ai/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Blog</title>
+      <link>https://kurup.com/categories/blog/</link>
+      <pubDate>Sat, 12 Dec 2026 14:12:00 +0000</pubDate>
+      <guid>https://kurup.com/categories/blog/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Life</title>
+      <link>https://kurup.com/categories/life/</link>
+      <pubDate>Sat, 12 Dec 2026 14:12:00 +0000</pubDate>
+      <guid>https://kurup.com/categories/life/</guid>
+      <description></description>
+    </item>
+    <item>
+      <title>Programming</title>
+      <link>https://kurup.com/categories/programming/</link>
+      <pubDate>Sat, 12 Dec 2026 14:12:00 +0000</pubDate>
+      <guid>https://kurup.com/categories/programming/</guid>
+      <description></description>
+    </item>
     <item>
       <title>Book-Review</title>
       <link>https://kurup.com/categories/book-review/</link>
@@ -65,24 +93,10 @@
       <description></description>
     </item>
     <item>
-      <title>Life</title>
-      <link>https://kurup.com/categories/life/</link>
-      <pubDate>Sun, 09 May 2021 19:14:52 +0000</pubDate>
-      <guid>https://kurup.com/categories/life/</guid>
-      <description></description>
-    </item>
-    <item>
       <title>Elixir</title>
       <link>https://kurup.com/categories/elixir/</link>
       <pubDate>Sat, 12 Dec 2020 12:11:04 +0000</pubDate>
       <guid>https://kurup.com/categories/elixir/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Programming</title>
-      <link>https://kurup.com/categories/programming/</link>
-      <pubDate>Sat, 12 Dec 2020 12:11:04 +0000</pubDate>
-      <guid>https://kurup.com/categories/programming/</guid>
       <description></description>
     </item>
     <item>
@@ -146,13 +160,6 @@
       <link>https://kurup.com/categories/aws/</link>
       <pubDate>Mon, 27 Jan 2020 17:00:32 +0000</pubDate>
       <guid>https://kurup.com/categories/aws/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>Blog</title>
-      <link>https://kurup.com/categories/blog/</link>
-      <pubDate>Sun, 17 Nov 2019 15:22:24 -0500</pubDate>
-      <guid>https://kurup.com/categories/blog/</guid>
       <description></description>
     </item>
     <item>

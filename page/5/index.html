@@ -144,6 +144,222 @@
         
 
 <header>
+  <p class="meta">Jul 21, 2014
+     - 2 minute read 
+     - <a href="https://kurup.com/blog/2014/07/21/how-to-create-test-models-in-django/#disqus_thread">Comments</a>
+
+    
+    
+      - <a class="label" href="https://kurup.com/categories/django/">django </a><a class="label" href="https://kurup.com/categories/programming/">programming </a>
+    
+  </p>
+  <h1 class="entry-title">
+    <a href="https://kurup.com/blog/2014/07/21/how-to-create-test-models-in-django/">How to create test models in Django</a>
+  </h1>
+</header>
+
+        
+          <p>It&rsquo;s occasionally useful to be able to create a Django model class in your unit test suite. Let&rsquo;s
+say you&rsquo;re building a library which creates an
+<a href="https://docs.djangoproject.com/en/dev/topics/db/models/#abstract-base-classes">abstract model</a>
+which your users will want to subclass. There&rsquo;s no need for your library to subclass it, but your
+library should still test that you can create a subclass and test out its features. If you create
+that model in your <code>models.py</code> file, then Django will think that it is a real part of your library and
+load it whenever you (or your users) call <code>syncdb</code>. That&rsquo;s bad.</p>
+<p>The <a href="https://code.djangoproject.com/ticket/7835#comment:24">solution</a> is to create it in a <code>tests.py</code>
+file within your Django app. If it&rsquo;s not in <code>models.py</code>, Django won&rsquo;t load it during <code>syncdb</code>.</p>
+<div class="highlight"><pre tabindex="0" style="color:#93a1a1;background-color:#002b36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#719e07">from</span> django.db <span style="color:#719e07">import</span> models
+</span></span><span style="display:flex;"><span><span style="color:#719e07">from</span> django.test <span style="color:#719e07">import</span> TestCase
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#719e07">from</span> .models <span style="color:#719e07">import</span> MyAbstractModel
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#719e07">class</span> <span style="color:#268bd2">MyTestModel</span>(MyAbstractModel):
+</span></span><span style="display:flex;"><span>    name <span style="color:#719e07">=</span> models<span style="color:#719e07">.</span>CharField(max_length<span style="color:#719e07">=</span><span style="color:#2aa198">20</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#719e07">class</span> <span style="color:#268bd2">AbstractTest</span>(TestCase):
+</span></span><span style="display:flex;"><span>    <span style="color:#719e07">def</span> <span style="color:#268bd2">test_my_test_model</span>(<span style="color:#268bd2">self</span>):
+</span></span><span style="display:flex;"><span>        <span style="color:#268bd2">self</span><span style="color:#719e07">.</span>assertTrue(MyTestModel<span style="color:#719e07">.</span>objects<span style="color:#719e07">.</span>create(name<span style="color:#719e07">=</span><span style="color:#2aa198">&#39;foo&#39;</span>))
+</span></span></code></pre></div><p>A problem with this solution is that I rarely use a single <code>tests.py</code> file. Instead we use multiple
+test files collected in a tests package. If you try to create a model in <code>tests/test_foo.py</code>, then
+this approach fails because Django tries to create the model in an application named <code>tests</code>, but
+there is no such app in INSTALLED_APPS. The solution is to set <code>app_label</code> to the name of your app
+in an inner Meta class.</p>
+<div class="highlight"><pre tabindex="0" style="color:#93a1a1;background-color:#002b36;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-python" data-lang="python"><span style="display:flex;"><span><span style="color:#719e07">from</span> django.db <span style="color:#719e07">import</span> models
+</span></span><span style="display:flex;"><span><span style="color:#719e07">from</span> django.test <span style="color:#719e07">import</span> TestCase
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#719e07">from</span> ..models <span style="color:#719e07">import</span> MyAbstractModel
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#719e07">class</span> <span style="color:#268bd2">MyTestModel</span>(MyAbstractModel):
+</span></span><span style="display:flex;"><span>    name <span style="color:#719e07">=</span> models<span style="color:#719e07">.</span>CharField(max_length<span style="color:#719e07">=</span><span style="color:#2aa198">20</span>)
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>    <span style="color:#719e07">class</span> <span style="color:#268bd2">Meta</span>:
+</span></span><span style="display:flex;"><span>        app_label <span style="color:#719e07">=</span> <span style="color:#2aa198">&#39;myappname&#39;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#719e07">class</span> <span style="color:#268bd2">AbstractTest</span>(TestCase):
+</span></span><span style="display:flex;"><span>    <span style="color:#719e07">def</span> <span style="color:#268bd2">test_my_test_model</span>(<span style="color:#268bd2">self</span>):
+</span></span><span style="display:flex;"><span>        <span style="color:#268bd2">self</span><span style="color:#719e07">.</span>assertTrue(MyTestModel<span style="color:#719e07">.</span>objects<span style="color:#719e07">.</span>create(name<span style="color:#719e07">=</span><span style="color:#2aa198">&#39;foo&#39;</span>))
+</span></span></code></pre></div><p>Oh, and I almost forgot&hellip; if you use <a href="http://south.readthedocs.org/en/latest/index.html">South</a>,
+this might not work, unless you set <code>SOUTH_TESTS_MIGRATE</code> to <code>False</code> in your settings file.</p>
+<p>Comments and corrections welcome!</p>
+
+        
+      </article>
+      
+      <article>
+        
+        
+
+<header>
+  <p class="meta">Jan 21, 2013
+     - 6 minute read 
+     - <a href="https://kurup.com/blog/2013/01/21/peanut-allergy-a-personal-clinical-review/#disqus_thread">Comments</a>
+
+    
+    
+      - <a class="label" href="https://kurup.com/categories/medicine/">medicine </a><a class="label" href="https://kurup.com/categories/family/">family </a>
+    
+  </p>
+  <h1 class="entry-title">
+    <a href="https://kurup.com/blog/2013/01/21/peanut-allergy-a-personal-clinical-review/">Peanut Allergy, a personal clinical review</a>
+  </h1>
+</header>
+
+        
+          <h2 id="a-vignette">A Vignette</h2>
+<p>A 22-month-old previously healthy girl was brought to the emergency
+room in respiratory distress. She had been well until the day of
+presentation. Shortly after disembarking from an airline flight, she
+developed cough with one episode of emesis. En route to the emergency
+room, her breathing became labored and she developed hives. She was
+diagnosed as having an allergic reaction and treated aggressively with
+IV methylprednisolone, IV diphenhydramine, inhaled albuterol, and
+oxygen. Mechanical ventilation was not required and her symptoms
+improved rapidly. She was monitored in the emergency room for an
+extended period and discharged in stable condition with a prescription
+for diphenhydramine and methylprednisolone solutions. No specific
+allergen was identified. She was seen by a pediatric allergist where
+she was found to have a 6 mm response to peanut on skin prick testing,
+and a peanut-specific IgE level of 52 kU/L. She was diagnosed as
+having severe peanut allergy and avoidance was strongly recommended.</p>
+<h2 id="discussion">Discussion</h2>
+<p>Peanut allergy affects between 0.4 and 2.0% of children. Prevalence
+has been increasing in recent years, but the reason for this increase
+is not well understood. If reactions are identified immediately,
+treatment is usually effective. Despite this, about 200 people die
+each year from peanut reactions. Biphasic reactions, in which the
+initial reaction subsides, but then recurs within a few hours, are
+common. The second portion of a biphasic reaction is often less
+treatable. Because of this risk, patients should be monitored for at
+least 4 hours after a reaction. Patients who successfully treat their
+own reactions with subcutaneous epinephrine should still seek medical
+attention, again to monitor for biphasic reactions.</p>
+<p>The gold standard for diagnosis is a double blind placebo controlled
+food challenge (DBPCFC), but this is rarely done. A diagnosis can
+usually be reliably made with clinical history, skin prick testing and
+a peanut-specific IgE blood test (psIgE). A skin prick test involves
+pricking the skin with a needle that is exposed to peanut extract and
+measuring the allergic rash that develops. The psIgE blood test
+measures the amount of antibody against peanut proteins. The higher it
+is, the more allergic the patient is. A positive skin test or psIgE is
+not sufficient for the diagnosis. Some type of reaction to peanuts is
+required (either spontaneous, or via monitored food challenge).</p>
+<p>Peanut allergy was previously felt to be permanent, but recent
+evidence documents that 20% of children outgrow their allergy. More
+than 60% of patients with an psIgE level of less than 5 passed a food
+challenge. IgE levels correlate inversely with likelihood of
+resolution, but this correlation is by no means perfect. Some patients
+with undetectable psIgE levels will fail a challenge, while some
+patients with very high psIgE levels will pass. One expert recommends
+waiting until the age of 4 to consider a challenge, and to use a
+cutoff psIgE level of less than 5 kU/L in most patients. Recurrence
+of peanut allergy after resolution is rare, but is associated with the
+lack of regular peanut intake after resolution of the allergy.</p>
+<p>Controversy exists regarding risk factors for developing peanut
+allergy. The AAP initially recommended that peanut not be introduced
+early in a child&rsquo;s life, but rescinded that advice given the lack of
+evidence behind it. This leaves a void for parents as there is no
+recommendation to withold or introduce peanuts to toddlers. It is also
+not clear if maternal peanut intake during pregnancy or breast feeding
+increases the risk of developing peanut allergy in children. Studies
+have been conflicting, so more definitive studies are underway. No
+evidence-based advice can be given one way or the other to pregnant or
+breastfeeding women, but at the minimum, there is no good evidence to
+support avoiding peanuts.</p>
+<p>The mainstay of treatment is education. Parents should be taught not
+only how to identify peanuts in foods, but to identify situations
+which are high-risk for exposure to peanuts. Avoidance of buffets,
+ice-cream parlors, and bakeries is recommended because the risk of
+cross-contamination in those setting is high. Religious reading of
+food labels is important. Patients who are allergic to peanuts are
+often also allergic to tree nuts, despite the dissimilarity in those
+food types. Highly refined peanut oil is usually <em>NOT</em> a risk, but
+cold-pressed peanut oil is not safe.</p>
+<p>Most importantly, an epi-pen should be carried at all times and extra
+doses should be left at daycare facilities and schools. All caregivers
+should be comfortable giving an epi-pen injection and this should be
+provided at the first sign of a systemic allergic reaction. Waiting to
+give diphenhydramine or other therapies a &ldquo;chance to work&rdquo; can be
+dangerous. Follow a <a href="http://www.foodallergy.org/files/media/food-allergy-action-plan/FAAP.pdf">Food Allergy Action Plan</a>
+Over 80% of people who died from allergic reactions were not given
+appropriate instructions on how to prevent future reactions. Most
+mortality occurs because of late treatment. If you take one thing away
+from this long post, keep an epi-pen handy and use it liberally.</p>
+<p>Trials are underway investigating various oral-based immunotherapies,
+but none are strongly recommended at this point. Injection
+immunotherapy has not been found to be useful.</p>
+<h2 id="personal-comment">Personal Comment</h2>
+<p>So, the 22 month old above is Anika and she gave us the scare of our
+life a couple years ago. The scary part now is that we never saw her
+actually eat a peanut, so we&rsquo;re especially vigilant now. Fortunately,
+Anika seems to understand the importance of avoiding peanuts. When she
+was diagnosed, I did some research but never documented my notes. She
+recently had another allergist appointment, so I reviewed those notes
+and any new data. I figured I should write up my notes so I wouldn&rsquo;t
+have to review this again from scratch every year. I didn&rsquo;t intend it
+to come out so &lsquo;medical-speaky&rsquo;, but there it is. Anika and Kavi are
+sitting next to me as I write this and they want to give some
+information to you, too.</p>
+<p>Kavi says:</p>
+<blockquote>
+<p>&ldquo;Always ask at the restaurant if things have peanuts and make foods
+at home that do not have peanuts. Always check if there are peanuts in
+every food you eat.&rdquo;</p>
+</blockquote>
+<p>Anika says:</p>
+<blockquote>
+<p>&ldquo;We might have to go to the doctor if we eat peanuts. If I eat
+peanuts by accident, my teacher will give me a Happy-Pen (epi-pen).&rdquo;</p>
+</blockquote>
+<h2 id="references">References</h2>
+<ol>
+<li>Sampson HA. Peanut Allergy. N Engl J Med, 2002;346;1294-8.
+<a href="http://www.nejm.org/doi/full/10.1056/NEJMcp012667">http://www.nejm.org/doi/full/10.1056/NEJMcp012667</a></li>
+<li>Fleischer DM, et. al. The natural progression of peanut allergy:
+Resolution and the possibility of recurrence. J Allergy Clin
+Immunol, 2003;112;183-9.
+<a href="http://www.jacionline.org/article/S0091-6749(03)01251-X/abstract">http://www.jacionline.org/article/S0091-6749(03)01251-X/abstract</a></li>
+<li>O&rsquo;B Hourihane J. Peanut Allergy. Pediatr Clin N Am, 2011;58;445-57.
+<a href="http://www.pediatric.theclinics.com/article/S0031-3955(11)00006-X/abstract">http://www.pediatric.theclinics.com/article/S0031-3955(11)00006-X/abstract</a></li>
+<li>Rinaldi M, et. al. Peanut allergy diagnoses among children
+residing in Olmstead County, Minnesota. J Allergy Clin Immunol, 2012:130:945-50.</li>
+<li>Burks AW. Early peanut consumption: postpone or promote? J Allergy
+Clin Immunol. 2009:123:417-423.
+<a href="http://www.jacionline.org/article/S0091-6749(08)02436-6/fulltext">http://www.jacionline.org/article/S0091-6749(08)02436-6/fulltext</a></li>
+</ol>
+<h2 id="rss-url">RSS URL:</h2>
+<p>Here&rsquo;s a
+<a href="http://eutils.ncbi.nlm.nih.gov/entrez/eutils/erss.cgi?rss_guid=1t7jLQ--MCbUSbgzXRNqEMLPWIMWlZiqoEMdLvUTNUIFZ-UsA4">medline feed URL</a>
+that I monitor which should show new studies or reviews related to
+this topic.</p>
+
+        
+      </article>
+      
+      <article>
+        
+        
+
+<header>
   <p class="meta">Jan 17, 2013
      - 3 minute read 
      - <a href="https://kurup.com/blog/2013/01/17/priorities-and-gtd/#disqus_thread">Comments</a>
@@ -785,194 +1001,6 @@ or remove the offending &lsquo;source&rsquo;.</p>
         
       </article>
       
-      <article>
-        
-        
-
-<header>
-  <p class="meta">Oct 14, 2012
-     - 2 minute read 
-     - <a href="https://kurup.com/blog/2012/10/14/ive-gone-to-the-dark-side/#disqus_thread">Comments</a>
-
-    
-    
-      - <a class="label" href="https://kurup.com/categories/computers/">computers </a>
-    
-  </p>
-  <h1 class="entry-title">
-    <a href="https://kurup.com/blog/2012/10/14/ive-gone-to-the-dark-side/">I&#39;ve gone to the dark side</a>
-  </h1>
-</header>
-
-        
-          <p>I was a huge Apple fan growing up and IBM was Apple&rsquo;s enemy. Buying an
-IBM computer would have been unthinkable.</p>
-<p>Well, the unthinkable has happened. Of course IBM doesn&rsquo;t make laptops
-anymore, but their computers live on under the Lenovo name. I am the
-proud owner of a new <a href="http://shop.lenovo.com/us/laptops/thinkpad/t-series/t420s">Lenovo Thinkpad T420S</a>. I
-love this computer. It&rsquo;s an ugly black boxy thing, but it&rsquo;s light (4
-lbs), quiet and speedy. And the keyboard is just pure awesome. That&rsquo;s
-the main reason that I bought the T420S as opposed to the current T430
-line. The new line has the chicklet keyboard that is being used on all
-laptops these days. The T420 is the last one with the old-fashioned
-clicky keyboard, which I love.</p>
-<p>I also feel very lucky to get the deal that I got. I bought it from
-<a href="http://outlet.lenovo.com">Lenovo&rsquo;s Outlet store</a>, which had about
-thirty T420s&rsquo;s in stock when I was shopping. This one was about half
-the price of the others, by my estimation. It&rsquo;s so underpriced that
-I&rsquo;m wondering if I&rsquo;m missing an obvious flaw, but I don&rsquo;t see it.
-(Please let me know if you do!)</p>
-<p>Here&rsquo;s a comparison between the specs of my computer compared to one
-that was available at the Outlet store on October 4th, 2012:</p>
-<table border="1">
-<tr>
-<td>&nbsp;</td>
-<td>Mine</td>
-<td>Other one</td>
-</tr>
-<tr>
-<td>Part Number</td>
-<td>417153U</td>
-<td>4170CTO</td>
-</tr>
-<tr>
-<td>Processor</td>
-<td>Core i5-2540</td>
-<td>Core i5-2540</td>
-</tr>
-<tr>
-<td>OS</td>
-<td><strong>Windows 7 Pro</strong></td>
-<td>Windows 7 Home</td>
-</tr>
-<tr>
-<td>Graphics</td>
-<td>Intel HD3000</td>
-<td>Intel HD3000</td>
-</tr>
-<tr>
-<td>Memory</td>
-<td>4 GB</td>
-<td><b>8 GB</b></td>
-</tr>
-<tr>
-<td>Display</td>
-<td>14" 1600x900 HD+</td>
-<td>14" 1600x900 HD+</td>
-</tr>
-<tr>
-<td>HD</td>
-<td>128GB SSD</td>
-<td>128GB SSD</td>
-</tr>
-<tr>
-<td>Optical</td>
-<td>DVD recordable</td>
-<td>DVD recordable</td>
-</tr>
-<tr>
-<td>Battery</td>
-<td>6-cell</td>
-<td>6-cell</td>
-</tr>
-<tr>
-<td>Network</td>
-<td>Intel Centrino Advanced</td>
-<td>Not specified</td>
-</tr>
-<tr>
-<td>Bluetooth</td>
-<td>V3.0</td>
-<td>Not specified</td>
-</tr>
-<tr>
-<td>Fingerprint reader</td>
-<td>No</td>
-<td>No</td>
-</tr>
-<tr>
-<td>Price</td>
-<td class="big"><b>$ 663.72</b></td>
-<td><b>$ 1,355.39</b></td>
-</tr>
-</table>
-<p>The RAM is better on the other model, but Windows 7 Professional is an
-upgrade on my model. I don&rsquo;t really understand why mine was so cheap,
-but I&rsquo;m pretty happy about it!</p>
-<p>I added another 4G of RAM, moved Windows to a VirtualBox image and
-installed Arch Linux with Xmonad. It takes about 10 seconds to get
-from the BIOS screen to a working computer. I&rsquo;ll post some info on my
-setup in a future post.</p>
-
-        
-      </article>
-      
-      <article>
-        
-        
-
-<header>
-  <p class="meta">Sep 4, 2012
-     - 1 minute read 
-     - <a href="https://kurup.com/blog/2012/09/04/avik-arrives/#disqus_thread">Comments</a>
-
-    
-    
-      - <a class="label" href="https://kurup.com/categories/family/">family </a>
-    
-  </p>
-  <h1 class="entry-title">
-    <a href="https://kurup.com/blog/2012/09/04/avik-arrives/">Avik Arrives!</a>
-  </h1>
-</header>
-
-        
-          <p>Anika, Kavi, Mala and I are so proud to announce the birth of healthy, happy baby boy!</p>
-<p>His name is Avik Puri Kurup and he was born at 11:01 PM on September
-3rd, 2012. He is 6lbs, 12oz and about 19 inches long.</p>
-<p>A few pics:</p>
-<p>
-
-
-
-
-
-
-<span class="caption-wrapper ">
-  <img class="caption" src="/images/avik-1.jpg" title="Avik arrives" alt="Avik arrives">
-  <span class="caption-text">Avik arrives</span>
-</span>
-
-
-
-
-
-
-
-
-<span class="caption-wrapper ">
-  <img class="caption" src="/images/avik-2.jpg" title="Proud Dad" alt="Proud Dad">
-  <span class="caption-text">Proud Dad</span>
-</span>
-</p>
-<p>And the obligatory pseudo-nostalgic photo:</p>
-
-
-
-
-
-
-
-<span class="caption-wrapper ">
-  <img class="caption" src="/images/avik-3.jpg" title="Nostalgic Avik" alt="Nostalgic Avik">
-  <span class="caption-text">Nostalgic Avik</span>
-</span>
-
-<p>Mom and Baby are doing great! Thanks for all the well wishes and support!</p>
-
-        
-      </article>
-      
       
       
 
@@ -1060,6 +1088,8 @@ setup in a future post.</p>
   
   
   
+  
+  
 
   
   
@@ -1068,7 +1098,7 @@ setup in a future post.</p>
 
   
   
-  <a href="/page/32/" aria-label="Last"><i class="fa fa-angle-double-right fa-lg"></i></a>
+  <a href="/page/33/" aria-label="Last"><i class="fa fa-angle-double-right fa-lg"></i></a>
   
 
 </div>
@@ -1123,6 +1153,18 @@ setup in a future post.</p>
   <section class="even">
     <h1>Recent Posts</h1>
     <ul id="recent_posts">
+      
+      
+      
+      <li class="post">
+        <a href="/blog/2026/12/12/mandatory-ai-post/">Mandatory AI Post</a>
+      </li>
+      
+      
+      
+      <li class="post">
+        <a href="/blog/2026/12/12/mandatory-ai-post/">Mandatory AI Post</a>
+      </li>
       
       
       
@@ -1229,18 +1271,6 @@ setup in a future post.</p>
       </li>
       
       
-      
-      <li class="post">
-        <a href="/blog/2020/12/10/disk-space-hogs/">Disk Space Hogs</a>
-      </li>
-      
-      
-      
-      <li class="post">
-        <a href="/blog/2020/12/09/deleting-old-snaps/">Deleting old snaps</a>
-      </li>
-      
-      
     </ul>
   </section>
   
@@ -1269,7 +1299,7 @@ setup in a future post.</p>
   </div>
 </div>
 <footer role="contentinfo">
-  <p>Copyright &copy; 2025 Vinod Kurup, MD - <a href="https://kurup.com/license/">License</a> -
+  <p>Copyright &copy; 2026 Vinod Kurup, MD - <a href="https://kurup.com/license/">License</a> -
     <span class="credit">Powered by <a target="_blank" href="https://gohugo.io">Hugo</a> and <a target="_blank" href="https://github.com/parsiya/hugo-octopress/">Hugo-Octopress</a> theme.
   </p>
 </footer>
