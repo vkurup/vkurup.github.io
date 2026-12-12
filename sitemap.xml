@@ -2,28 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://kurup.com/categories/ai/</loc>
-    <lastmod>2026-12-12T14:12:00+00:00</lastmod>
-  </url><url>
     <loc>https://kurup.com/categories/blog/</loc>
     <lastmod>2026-12-12T14:12:00+00:00</lastmod>
   </url><url>
     <loc>https://kurup.com/categories/</loc>
     <lastmod>2026-12-12T14:12:00+00:00</lastmod>
   </url><url>
-    <loc>https://kurup.com/categories/life/</loc>
-    <lastmod>2026-12-12T14:12:00+00:00</lastmod>
-  </url><url>
-    <loc>https://kurup.com/blog/2026/12/12/mandatory-ai-post/</loc>
-    <lastmod>2026-12-12T14:12:00+00:00</lastmod>
-  </url><url>
     <loc>https://kurup.com/blog/2026/12/12/mandatory-ai-post/</loc>
     <lastmod>2026-12-12T14:12:00+00:00</lastmod>
   </url><url>
     <loc>https://kurup.com/post/</loc>
-    <lastmod>2026-12-12T14:12:00+00:00</lastmod>
-  </url><url>
-    <loc>https://kurup.com/categories/programming/</loc>
     <lastmod>2026-12-12T14:12:00+00:00</lastmod>
   </url><url>
     <loc>https://kurup.com/</loc>
@@ -98,10 +86,16 @@
     <loc>https://kurup.com/blog/2021/05/09/first-post-of-2021/</loc>
     <lastmod>2021-05-09T19:14:52+00:00</lastmod>
   </url><url>
+    <loc>https://kurup.com/categories/life/</loc>
+    <lastmod>2021-05-09T19:14:52+00:00</lastmod>
+  </url><url>
     <loc>https://kurup.com/blog/2020/12/12/advent-of-code-elixir-day-1/</loc>
     <lastmod>2020-12-12T12:11:04+00:00</lastmod>
   </url><url>
     <loc>https://kurup.com/categories/elixir/</loc>
+    <lastmod>2020-12-12T12:11:04+00:00</lastmod>
+  </url><url>
+    <loc>https://kurup.com/categories/programming/</loc>
     <lastmod>2020-12-12T12:11:04+00:00</lastmod>
   </url><url>
     <loc>https://kurup.com/categories/bash/</loc>
